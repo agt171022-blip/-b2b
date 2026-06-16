@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Анкета клиента — Спецодежда</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#eef2f7;min-height:100vh;padding:20px;display:flex;justify-content:center}
+.wrapper{max-width:740px;width:100%}
+
+/* CARD */
+.card{background:#fff;border-radius:20px;box-shadow:0 8px 40px rgba(0,0,0,.12);overflow:hidden;margin-bottom:12px}
+
+/* HEADER */
+.hdr{background:linear-gradient(120deg,#1a3a5c 0%,#2563a8 100%);padding:24px 32px 20px;color:#fff}
+.hdr-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.badge{background:rgba(255,255,255,.2);padding:4px 14px;border-radius:20px;font-size:13px;font-weight:600}
+.pct{font-size:13px;opacity:.7}
+.dots{display:flex;gap:5px;margin-bottom:10px}
+.dot{height:5px;border-radius:3px;flex:1;background:rgba(255,255,255,.2);transition:.3s}
+.dot.done{background:rgba(255,255,255,.55)}
+.dot.cur{background:#fff}
+.hdr-title{font-size:20px;font-weight:700}
+
+/* BODY */
+.body{padding:28px 32px}
+.panel{display:none;animation:si .3s ease}
+.panel.active{display:block}
+@keyframes si{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* META BOX */
+.meta-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px 20px;margin-bottom:24px}
+.meta-label{font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* FORM GROUP */
+.fg{margin-bottom:22px}
+label.ql{display:flex;align-items:flex-start;gap:8px;font-size:14px;font-weight:600;color:#1e293b;margin-bottom:9px}
+.qn{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;
+    background:#dbeafe;color:#1d4ed8;border-radius:50%;font-size:12px;font-weight:700;flex-shrink:0}
+.hint{font-size:12px;color:#94a3b8;margin-top:4px}
+label.fl{font-size:13px;font-weight:600;color:#64748b;display:block;margin-bottom:6px}
+
+/* INPUTS */
+input[type=text],input[type=number],textarea,select{
+  width:100%;padding:10px 14px;border:1.5px solid #e2e8f0;border-radius:10px;
+  font-size:14px;color:#334155;background:#fafafa;font-family:inherit;
+  transition:border-color .2s,box-shadow .2s,background .2s;outline:none}
+input[type=text]:focus,input[type=number]:focus,textarea:focus,select:focus{
+  border-color:#2563a8;background:#fff;box-shadow:0 0 0 3px rgba(37,99,168,.1)}
+textarea{resize:vertical;min-height:74px;line-height:1.5}
+
+/* OPTIONS */
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{display:flex;align-items:center;gap:10px;padding:10px 14px;
+     border:1.5px solid #e2e8f0;border-radius:10px;cursor:pointer;
+     transition:border-color .15s,background .15s;user-select:none}
+.opt:hover{border-color:#93c5fd;background:#eff6ff}
+.opt.sel{border-color:#2563a8;background:#eff6ff}
+.opt input[type=radio],.opt input[type=checkbox]{width:16px;height:16px;accent-color:#2563a8;flex-shrink:0}
+.opt span{font-size:14px;color:#374151}
+
+/* RATING */
+.rw{display:flex;align-items:center;gap:10px}
+.rlbl{font-size:12px;color:#94a3b8;white-space:nowrap}
+.rbg{display:flex;gap:6px}
+.rb{width:44px;height:44px;border:2px solid #e2e8f0;border-radius:10px;background:#fafafa;
+    cursor:pointer;font-size:16px;font-weight:700;color:#9ca3af;transition:.15s;
+    display:flex;align-items:center;justify-content:center}
+.rb:hover{border-color:#2563a8;color:#2563a8}
+.rb.sel{background:#2563a8;border-color:#2563a8;color:#fff}
+
+/* NAV */
+.nav{display:flex;align-items:center;justify-content:space-between;
+     padding:18px 32px;border-top:1px solid #f1f5f9}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:11px 22px;
+     border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:.2s}
+.btn-g{background:#f1f5f9;color:#64748b}
+.btn-g:hover{background:#e2e8f0;color:#1e293b}
+.btn-p{background:linear-gradient(120deg,#1a3a5c,#2563a8);color:#fff;
+       box-shadow:0 4px 14px rgba(37,99,168,.3)}
+.btn-p:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(37,99,168,.4)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+.ctr{font-size:13px;color:#94a3b8}
+
+/* SUCCESS */
+.success{display:none;text-align:center;padding:60px 32px}
+.s-ico{font-size:72px;margin-bottom:20px}
+.s-ttl{font-size:26px;font-weight:700;color:#1e293b;margin-bottom:8px}
+.s-sub{font-size:15px;color:#64748b;margin-bottom:28px}
+
+/* NOTE */
+.note{text-align:center;font-size:12px;color:#94a3b8;margin-top:8px}
+
+@media(max-width:600px){
+  .hdr,.body,.nav{padding-left:20px;padding-right:20px}
+  .two{grid-template-columns:1fr}
+  .hdr-title{font-size:17px}
+  .rw{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+<div class="card">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-top">
+    <span class="badge" id="badge">Шаг 1 из 7</span>
+    <span class="pct" id="pct">14%</span>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div class="hdr-title" id="title">👤 О клиенте и компании</div>
+</div>
+
+<!-- BODY -->
+<div class="body">
+
+  <!-- SUCCESS -->
+  <div class="success" id="ok">
+    <div class="s-ico">🎉</div>
+    <div class="s-ttl">Анкета сохранена!</div>
+    <div class="s-sub">Данные отправлены в Google Таблицу.<br>Спасибо!</div>
+    <button class="btn btn-p" onclick="reset()">📋 Новая анкета</button>
+  </div>
+
+  <!-- ========================= ШАГ 1 ========================= -->
+  <div class="panel active" id="p0">
+    <div class="meta-box">
+      <div class="meta-label">📌 Данные визита</div>
+      <div class="two">
+        <div><label class="fl">Название компании</label>
+          <input type="text" name="company" placeholder="ООО «Пример»"></div>
+        <div><label class="fl">Менеджер</label>
+          <input type="text" name="manager" placeholder="Ваше имя"></div>
+      </div>
+      <div style="margin-top:10px">
+        <label class="fl">Контактное лицо клиента</label>
+        <input type="text" name="contact" placeholder="ФИО, должность">
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">1</span>Кто чаще всего выходит на связь?</label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q1" value="Руководитель"><span>Руководитель (директор / владелец)</span></label>
+        <label class="opt"><input type="radio" name="q1" value="Снабженец / закупщик"><span>Снабженец / закупщик</span></label>
+        <label class="opt"><input type="radio" name="q1" value="HR / специалист по охране труда"><span>HR / специалист по охране труда</span></label>
+        <label class="opt"><input type="radio" name="q1" value="Секретарь / помощник"><span>Секретарь / помощник</span></label>
+        <label class="opt"><input type="radio" name="q1" value="Другое"><span>Другое: <input type="text" name="q1_other" placeholder="укажите" style="border:none;border-bottom:1.5px solid #cbd5e1;background:transparent;outline:none;width:130px;padding:2px 4px;font-size:13px" onclick="event.stopPropagation()"></span></label>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">2</span>Кто ещё влияет на принятие решения?</label>
+      <textarea name="q2" placeholder="Например: финансовый директор, технолог, юрист..."></textarea>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">3</span>Отрасль</label>
+      <select name="q3">
+        <option value="">— выберите —</option>
+        <option>Строительство</option>
+        <option>Нефтяная и газовая промышленность</option>
+        <option>Химическая промышленность</option>
+        <option>Металлургия и металлообработка</option>
+        <option>Горнодобывающая промышленность</option>
+        <option>Пищевая промышленность</option>
+        <option>Транспорт и логистика</option>
+        <option>ЖКХ / коммунальные службы</option>
+        <option>Медицина и фармацевтика</option>
+        <option>Торговля / ритейл</option>
+        <option>Сельское хозяйство</option>
+        <option>Энергетика</option>
+        <option>Другое</option>
+      </select>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">4</span>Принятие решения о закупке</label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q4" value="Самостоятельно"><span>Самостоятельно, без согласований</span></label>
+        <label class="opt"><input type="radio" name="q4" value="Требует согласования руководства"><span>Требует согласования с руководством</span></label>
+        <label class="opt"><input type="radio" name="q4" value="Тендер / конкурентные процедуры"><span>Тендер / конкурентные процедуры</span></label>
+        <label class="opt"><input type="radio" name="q4" value="Коллегиальное решение (комиссия)"><span>Коллегиальное решение (комиссия)</span></label>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">5</span>Внутренние регламенты закупки</label>
+      <div class="opts">
+        <label class="opt"><input type="checkbox" name="q5" value="Нет регламентов"><span>Нет, закупаем свободно</span></label>
+        <label class="opt"><input type="checkbox" name="q5" value="Лист / виза согласования"><span>Лист / виза согласования</span></label>
+        <label class="opt"><input type="checkbox" name="q5" value="Тендерные процедуры"><span>Тендерные процедуры</span></label>
+        <label class="opt"><input type="checkbox" name="q5" value="Аккредитация поставщиков"><span>Аккредитация / реестр поставщиков</span></label>
+        <label class="opt"><input type="checkbox" name="q5" value="Ограниченный список поставщиков"><span>Ограниченный список одобренных</span></label>
+      </div>
+    </div>
+  </div><!-- /p0 -->
+
+  <!-- ========================= ШАГ 2 ========================= -->
+  <div class="panel" id="p1">
+    <div class="fg">
+      <label class="ql"><span class="qn">6</span>Цели приобретения спецодежды</label>
+      <div class="opts">
+        <label class="opt"><input type="checkbox" name="q6" value="Охрана труда и безопасность"><span>🦺 Охрана труда и безопасность</span></label>
+        <label class="opt"><input type="checkbox" name="q6" value="Корпоративный стиль / брендирование"><span>🎨 Корпоративный стиль / брендирование</span></label>
+        <label class="opt"><input type="checkbox" name="q6" value="Замена изношенного"><span>🔄 Замена изношенного</span></label>
+        <label class="opt"><input type="checkbox" name="q6" value="Новый персонал"><span>👷 Оснащение нового персонала</span></label>
+        <label class="opt"><input type="checkbox" name="q6" value="Сезонная смена комплектов"><span>🌤 Сезонная смена комплектов</span></label>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">7</span>Категории, модели, бренды (+ сезонность)</label>
+      <textarea name="q7" placeholder="Например: зимние куртки Signal, летние костюмы, нитриловые перчатки. Сезонность: летняя — апрель, зимняя — октябрь..."></textarea>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">8</span>Частота закупок</label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q8" value="Ежемесячно"><span>Ежемесячно</span></label>
+        <label class="opt"><input type="radio" name="q8" value="Раз в квартал"><span>Раз в квартал</span></label>
+        <label class="opt"><input type="radio" name="q8" value="Дважды в год"><span>Дважды в год</span></label>
+        <label class="opt"><input type="radio" name="q8" value="Раз в год"><span>Раз в год</span></label>
+        <label class="opt"><input type="radio" name="q8" value="По мере необходимости"><span>По мере необходимости</span></label>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="fg">
+        <label class="ql"><span class="qn">9</span>Средний объём (ед.)</label>
+        <input type="number" name="q9" placeholder="Например: 200" min="0">
+      </div>
+      <div class="fg">
+        <label class="ql"><span class="qn">10</span>Средний бюджет (₽)</label>
+        <input type="number" name="q10" placeholder="Например: 500000" min="0">
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">11</span>Нанесение логотипа / брендирование</label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q11" value="Да, всегда"><span>Да, всегда</span></label>
+        <label class="opt"><input type="radio" name="q11" value="Иногда / по запросу"><span>Иногда / по запросу</span></label>
+        <label class="opt"><input type="radio" name="q11" value="Нет"><span>Нет, не нужно</span></label>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">12</span>Объёмы закупок vs прошлый год</label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q12" value="Примерно столько же"><span>📊 Примерно столько же</span></label>
+        <label class="opt"><input type="radio" name="q12" value="Выросли"><span>📈 Выросли</span></label>
+        <label class="opt"><input type="radio" name="q12" value="Сократились"><span>📉 Сократились</span></label>
+        <label class="opt"><input type="radio" name="q12" value="Новая компания — нет данных"><span>🆕 Новая компания — нет данных</span></label>
+      </div>
+      <textarea name="q12_why" placeholder="Что повлияло на изменение?" style="margin-top:8px"></textarea>
+    </div>
+  </div><!-- /p1 -->
+
+  <!-- ========================= ШАГ 3 ========================= -->
+  <div class="panel" id="p2">
+    <div class="fg">
+      <label class="ql"><span class="qn">13</span>Проблемы с предыдущими поставщиками</label>
+      <div class="opts">
+        <label class="opt"><input type="checkbox" name="q13" value="Нарушение сроков"><span>⏰ Нарушение сроков доставки</span></label>
+        <label class="opt"><input type="checkbox" name="q13" value="Низкое качество товара"><span>👎 Низкое качество товара</span></label>
+        <label class="opt"><input type="checkbox" name="q13" value="Несоответствие размеров"><span>📏 Несоответствие размеров</span></label>
+        <label class="opt"><input type="checkbox" name="q13" value="Ошибки / задержки в документах"><span>📄 Ошибки / задержки в документах</span></label>
+        <label class="opt"><input type="checkbox" name="q13" value="Слабая коммуникация"><span>📵 Слабая коммуникация, сложно дозвониться</span></label>
+        <label class="opt"><input type="checkbox" name="q13" value="Нет нужного ассортимента"><span>🚫 Нет нужного ассортимента</span></label>
+        <label class="opt"><input type="checkbox" name="q13" value="Нестабильные / высокие цены"><span>💸 Нестабильные / высокие цены</span></label>
+      </div>
+      <textarea name="q13_details" placeholder="Главная проблема подробнее..." style="margin-top:8px"></textarea>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">14</span>Что раздражает в процессе закупок?</label>
+      <textarea name="q14" placeholder="Например: долго готовят КП, ошибки в счётах, не отвечают вовремя..."></textarea>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">15</span>Несоответствие качества стандартам</label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q15" value="Да, регулярно"><span>Да, случалось регулярно</span></label>
+        <label class="opt"><input type="radio" name="q15" value="Иногда"><span>Иногда бывало</span></label>
+        <label class="opt"><input type="radio" name="q15" value="Нет"><span>Нет, не сталкивались</span></label>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">16</span>Реакция на нарушение сроков</label>
+      <p class="hint" style="margin-bottom:10px">1 — реагирую спокойно &nbsp;·&nbsp; 5 — критично, готов сменить поставщика</p>
+      <div class="rw">
+        <span class="rlbl">спокойно</span>
+        <div class="rbg">
+          <button type="button" class="rb" data-g="q16" data-v="1">1</button>
+          <button type="button" class="rb" data-g="q16" data-v="2">2</button>
+          <button type="button" class="rb" data-g="q16" data-v="3">3</button>
+          <button type="button" class="rb" data-g="q16" data-v="4">4</button>
+          <button type="button" class="rb" data-g="q16" data-v="5">5</button>
+        </div>
+        <span class="rlbl">критично</span>
+      </div>
+      <input type="hidden" id="q16" name="q16">
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">17</span>Трудности с подбором размеров / позиций</label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q17" value="Да, часто"><span>Да, часто</span></label>
+        <label class="opt"><input type="radio" name="q17" value="Иногда"><span>Иногда</span></label>
+        <label class="opt"><input type="radio" name="q17" value="Нет"><span>Нет, проблем нет</span></label>
+      </div>
+      <textarea name="q17_details" placeholder="В чём именно сложность?" style="margin-top:8px"></textarea>
+    </div>
+  </div><!-- /p2 -->
+
+  <!-- ========================= ШАГ 4 ========================= -->
+  <div class="panel" id="p3">
+    <div class="fg">
+      <label class="ql"><span class="qn">18</span>Что важнее: цена или качество?</label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q18" value="Цена важнее"><span>💰 Цена важнее</span></label>
+        <label class="opt"><input type="radio" name="q18" value="Качество важнее"><span>⭐ Качество важнее</span></label>
+        <label class="opt"><input type="radio" name="q18" value="Оптимальное соотношение"><span>⚖️ Оптимальное соотношение цены и качества</span></label>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">19</span>Как часто запрашивают сертификаты и закрывающие документы?</label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q19" value="Всегда при каждой поставке"><span>Всегда при каждой поставке</span></label>
+        <label class="opt"><input type="radio" name="q19" value="Иногда"><span>Иногда</span></label>
+        <label class="opt"><input type="radio" name="q19" value="Только при проверках / аудитах"><span>Только при проверках / аудитах</span></label>
+        <label class="opt"><input type="radio" name="q19" value="Никогда"><span>Никогда не запрашивают</span></label>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">20</span>Важность возможности возврата / обмена</label>
+      <p class="hint" style="margin-bottom:10px">1 — не важно &nbsp;·&nbsp; 5 — критично важно</p>
+      <div class="rw">
+        <span class="rlbl">не важно</span>
+        <div class="rbg">
+          <button type="button" class="rb" data-g="q20" data-v="1">1</button>
+          <button type="button" class="rb" data-g="q20" data-v="2">2</button>
+          <button type="button" class="rb" data-g="q20" data-v="3">3</button>
+          <button type="button" class="rb" data-g="q20" data-v="4">4</button>
+          <button type="button" class="rb" data-g="q20" data-v="5">5</button>
+        </div>
+        <span class="rlbl">критично</span>
+      </div>
+      <input type="hidden" id="q20" name="q20">
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">21</span>ТОП-3 критерия при выборе поставщика</label>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <input type="text" name="q21_1" placeholder="🥇 Критерий №1">
+        <input type="text" name="q21_2" placeholder="🥈 Критерий №2">
+        <input type="text" name="q21_3" placeholder="🥉 Критерий №3">
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">22</span>Какой аргумент стал решающим при заключении сделки?</label>
+      <textarea name="q22" placeholder="Что стало финальным доводом для заказа?"></textarea>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">23</span>Что убеждает руководство согласовать бюджет?</label>
+      <div class="opts">
+        <label class="opt"><input type="checkbox" name="q23" value="Требования охраны труда / закон"><span>📋 Требования охраны труда / закон</span></label>
+        <label class="opt"><input type="checkbox" name="q23" value="Риск штрафов при проверках"><span>⚠️ Риск штрафов при проверках</span></label>
+        <label class="opt"><input type="checkbox" name="q23" value="Экономия благодаря долговечности"><span>💡 Экономия благодаря долговечности</span></label>
+        <label class="opt"><input type="checkbox" name="q23" value="Имидж и корпоративный стиль"><span>🏆 Имидж и корпоративный стиль</span></label>
+        <label class="opt"><input type="checkbox" name="q23" value="Сравнение с конкурентами отрасли"><span>🔍 Сравнение с конкурентами отрасли</span></label>
+      </div>
+      <textarea name="q23_other" placeholder="Другое..." style="margin-top:8px"></textarea>
+    </div>
+  </div><!-- /p3 -->
+
+  <!-- ========================= ШАГ 5 ========================= -->
+  <div class="panel" id="p4">
+    <div class="fg">
+      <label class="ql"><span class="qn">24</span>Как предпочитают оформлять заказ?</label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q24" value="Через менеджера"><span>🧑‍💼 Через менеджера (звонок / мессенджер)</span></label>
+        <label class="opt"><input type="radio" name="q24" value="Через личный кабинет на сайте"><span>🖥 Через личный кабинет на сайте</span></label>
+        <label class="opt"><input type="radio" name="q24" value="По email / письменной заявке"><span>📧 По email / письменной заявке</span></label>
+        <label class="opt"><input type="radio" name="q24" value="Неважно — лишь бы быстро"><span>🤷 Неважно — лишь бы быстро</span></label>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">25</span>Предпочтительный канал связи</label>
+      <div class="opts">
+        <label class="opt"><input type="checkbox" name="q25" value="Телефон"><span>📞 Телефон</span></label>
+        <label class="opt"><input type="checkbox" name="q25" value="WhatsApp"><span>💚 WhatsApp</span></label>
+        <label class="opt"><input type="checkbox" name="q25" value="Telegram"><span>✈️ Telegram</span></label>
+        <label class="opt"><input type="checkbox" name="q25" value="Email"><span>📧 Email</span></label>
+        <label class="opt"><input type="checkbox" name="q25" value="Личные встречи"><span>🤝 Личные встречи</span></label>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">26</span>Что вызывает наибольшее доверие к поставщику?</label>
+      <div class="opts">
+        <label class="opt"><input type="checkbox" name="q26" value="Сертификаты на продукцию"><span>📜 Сертификаты на продукцию</span></label>
+        <label class="opt"><input type="checkbox" name="q26" value="Реальные отзывы клиентов"><span>⭐ Реальные отзывы клиентов</span></label>
+        <label class="opt"><input type="checkbox" name="q26" value="Известные бренды в ассортименте"><span>🏷 Известные бренды в ассортименте</span></label>
+        <label class="opt"><input type="checkbox" name="q26" value="Рекомендации коллег по отрасли"><span>👥 Рекомендации коллег по отрасли</span></label>
+        <label class="opt"><input type="checkbox" name="q26" value="Профессиональный сайт / соцсети"><span>🌐 Профессиональный сайт / соцсети</span></label>
+        <label class="opt"><input type="checkbox" name="q26" value="Многолетний опыт на рынке"><span>🏅 Многолетний опыт на рынке</span></label>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">27</span>Спрашивают ли об отзывах перед первой покупкой?</label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q27" value="Да, всегда"><span>Да, всегда</span></label>
+        <label class="opt"><input type="radio" name="q27" value="Иногда"><span>Иногда</span></label>
+        <label class="opt"><input type="radio" name="q27" value="Нет"><span>Нет</span></label>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">28</span>Важность работы с одним и тем же менеджером</label>
+      <p class="hint" style="margin-bottom:10px">1 — не важно &nbsp;·&nbsp; 5 — очень важно</p>
+      <div class="rw">
+        <span class="rlbl">не важно</span>
+        <div class="rbg">
+          <button type="button" class="rb" data-g="q28" data-v="1">1</button>
+          <button type="button" class="rb" data-g="q28" data-v="2">2</button>
+          <button type="button" class="rb" data-g="q28" data-v="3">3</button>
+          <button type="button" class="rb" data-g="q28" data-v="4">4</button>
+          <button type="button" class="rb" data-g="q28" data-v="5">5</button>
+        </div>
+        <span class="rlbl">очень важно</span>
+      </div>
+      <input type="hidden" id="q28" name="q28">
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">29</span>Откуда пришёл клиент?</label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q29" value="Поиск в интернете"><span>🔍 Поиск в интернете (Яндекс / Google)</span></label>
+        <label class="opt"><input type="radio" name="q29" value="Рекомендация коллег / знакомых"><span>👥 Рекомендация коллег / знакомых</span></label>
+        <label class="opt"><input type="radio" name="q29" value="Контекстная / таргетированная реклама"><span>📣 Контекстная / таргетированная реклама</span></label>
+        <label class="opt"><input type="radio" name="q29" value="Выставка / мероприятие"><span>🏛 Выставка / мероприятие</span></label>
+        <label class="opt"><input type="radio" name="q29" value="Социальные сети"><span>📲 Социальные сети</span></label>
+        <label class="opt"><input type="radio" name="q29" value="Холодный звонок от нас"><span>📞 Холодный звонок от нас</span></label>
+        <label class="opt"><input type="radio" name="q29" value="Другое"><span>Другое</span></label>
+      </div>
+    </div>
+  </div><!-- /p4 -->
+
+  <!-- ========================= ШАГ 6 ========================= -->
+  <div class="panel" id="p5">
+    <div class="fg">
+      <label class="ql"><span class="qn">30</span>Просят ли отсрочку платежа?</label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q30" value="Нет — платят по факту / предоплата"><span>Нет — платят по факту / предоплата</span></label>
+        <label class="opt"><input type="radio" name="q30" value="Да — до 14 дней"><span>Да — до 14 дней</span></label>
+        <label class="opt"><input type="radio" name="q30" value="Да — до 30 дней"><span>Да — до 30 дней</span></label>
+        <label class="opt"><input type="radio" name="q30" value="Да — 30–60 дней"><span>Да — 30–60 дней</span></label>
+        <label class="opt"><input type="radio" name="q30" value="Да — более 60 дней"><span>Да — более 60 дней</span></label>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">31</span>Бюджет на спецодежду для 1 сотрудника (₽/год)</label>
+      <input type="number" name="q31" placeholder="Например: 8 000" min="0">
+      <p class="hint">Ориентир, используемый при планировании</p>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">32</span>Как клиент оценивает эффективность закупки?</label>
+      <div class="opts">
+        <label class="opt"><input type="checkbox" name="q32" value="Срок службы / износостойкость"><span>⏳ Срок службы / износостойкость</span></label>
+        <label class="opt"><input type="checkbox" name="q32" value="Экономия бюджета vs прошлые закупки"><span>💰 Экономия бюджета vs прошлые закупки</span></label>
+        <label class="opt"><input type="checkbox" name="q32" value="Удовлетворённость сотрудников"><span>😊 Удовлетворённость сотрудников</span></label>
+        <label class="opt"><input type="checkbox" name="q32" value="Соответствие нормам охраны труда"><span>✅ Соответствие нормам охраны труда</span></label>
+        <label class="opt"><input type="checkbox" name="q32" value="Скорость поставки"><span>🚀 Скорость поставки</span></label>
+        <label class="opt"><input type="checkbox" name="q32" value="Отсутствие жалоб и возвратов"><span>🔕 Отсутствие жалоб и возвратов</span></label>
+      </div>
+    </div>
+  </div><!-- /p5 -->
+
+  <!-- ========================= ШАГ 7 ========================= -->
+  <div class="panel" id="p6">
+    <div class="fg">
+      <label class="ql"><span class="qn">33</span>Работаете с одним поставщиком или несколькими?</label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q33" value="Только с вами"><span>Только с вашей компанией</span></label>
+        <label class="opt"><input type="radio" name="q33" value="2–3 поставщика параллельно"><span>2–3 поставщика параллельно</span></label>
+        <label class="opt"><input type="radio" name="q33" value="Много — выбираем лучшее КП"><span>Много — всегда выбираем лучшее КП</span></label>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">34</span>Сколько времени занимает принятие решения?</label>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q34" value="В день обращения"><span>В день обращения</span></label>
+        <label class="opt"><input type="radio" name="q34" value="До 1 недели"><span>До 1 недели</span></label>
+        <label class="opt"><input type="radio" name="q34" value="До 1 месяца"><span>До 1 месяца</span></label>
+        <label class="opt"><input type="radio" name="q34" value="Более 1 месяца"><span>Более 1 месяца</span></label>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">35</span>Бывшие поставщики: что нравилось / не нравилось?</label>
+      <textarea name="q35" placeholder="Например: работали с ООО «Снабком» — нравилась цена, но срывали сроки и нестабильное качество..."></textarea>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">36</span>При каких условиях решаются сменить поставщика?</label>
+      <div class="opts">
+        <label class="opt"><input type="checkbox" name="q36" value="Повторный срыв сроков"><span>⏰ Повторный срыв сроков</span></label>
+        <label class="opt"><input type="checkbox" name="q36" value="Резкий рост цен без предупреждения"><span>💸 Резкий рост цен без предупреждения</span></label>
+        <label class="opt"><input type="checkbox" name="q36" value="Систематически низкое качество"><span>👎 Систематически низкое качество</span></label>
+        <label class="opt"><input type="checkbox" name="q36" value="Нет нужного ассортимента"><span>🚫 Перестали предоставлять нужный ассортимент</span></label>
+        <label class="opt"><input type="checkbox" name="q36" value="Значительно лучшее предложение конкурента"><span>✨ Значительно лучшее предложение конкурента</span></label>
+        <label class="opt"><input type="checkbox" name="q36" value="Смена менеджера у поставщика"><span>👋 Смена ответственного менеджера у поставщика</span></label>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">37</span>Что клиент считает идеальным результатом сотрудничества?</label>
+      <textarea name="q37" placeholder="Что означает «идеальный поставщик» для вас?"></textarea>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">38</span>Что в итоге убедило выбрать именно вашу компанию?</label>
+      <textarea name="q38" placeholder="Ключевой фактор выбора..."></textarea>
+    </div>
+
+    <div class="fg">
+      <label class="ql"><span class="qn">✏️</span>Заметки менеджера</label>
+      <textarea name="notes" placeholder="Любые важные детали, не вошедшие в анкету..."></textarea>
+    </div>
+  </div><!-- /p6 -->
+
+</div><!-- /body -->
+
+<!-- NAV -->
+<div class="nav" id="nav">
+  <button type="button" class="btn btn-g" id="bPrev" onclick="go(-1)" disabled>← Назад</button>
+  <span class="ctr" id="ctr">1 / 7</span>
+  <button type="button" class="btn btn-p" id="bNext" onclick="go(1)">Далее →</button>
+</div>
+
+</div><!-- /card -->
+<div class="note">📊 Данные автоматически сохраняются в Google Таблицу</div>
+</div><!-- /wrapper -->
+
+<script>
+// ═══════════════════════════════════════════
+// ⚙️  ВСТАВЬТЕ СЮДА ВАШУ ССЫЛКУ НА APPS SCRIPT
+// ═══════════════════════════════════════════
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyVO3lz0VIWUv1fR0zKmiAidh6kyjpz5ZTT57HBWQxrE-48IIn0NBzmSPkfk5G6_eD5Cg/exec';
+
+const STEPS = [
+  '👤 О клиенте и компании',
+  '🛒 Закупки и ассортимент',
+  '😤 Проблемы и боли',
+  '⚖️ Критерии выбора',
+  '💬 Коммуникация и доверие',
+  '💰 Финансы и регламенты',
+  '🔄 История и лояльность'
+];
+
+let cur = 0;
+
+// ---------- INIT ----------
+(function init() {
+  // Dots
+  const dc = document.getElementById('dots');
+  STEPS.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot'; d.id = 'dot' + i;
+    dc.appendChild(d);
+  });
+
+  // Rating buttons
+  document.querySelectorAll('.rb').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const g = btn.dataset.g;
+      document.querySelectorAll(`.rb[data-g="${g}"]`).forEach(b =>
+        b.classList.toggle('sel', b === btn));
+      document.getElementById(g).value = btn.dataset.v;
+    });
+  });
+
+  // Option visual select (radio)
+  document.querySelectorAll('.opt input[type=radio]').forEach(r => {
+    r.addEventListener('change', () => {
+      document.querySelectorAll(`.opt input[name="${r.name}"]`).forEach(x =>
+        x.closest('.opt').classList.toggle('sel', x === r && x.checked));
+    });
+  });
+
+  // Option visual select (checkbox)
+  document.querySelectorAll('.opt input[type=checkbox]').forEach(c => {
+    c.addEventListener('change', () =>
+      c.closest('.opt').classList.toggle('sel', c.checked));
+  });
+
+  render();
+})();
+
+// ---------- RENDER ----------
+function render() {
+  document.querySelectorAll('.panel').forEach((p, i) =>
+    p.classList.toggle('active', i === cur));
+
+  STEPS.forEach((_, i) => {
+    const d = document.getElementById('dot' + i);
+    if (!d) return;
+    d.className = 'dot' + (i < cur ? ' done' : i === cur ? ' cur' : '');
+  });
+
+  document.getElementById('badge').textContent = `Шаг ${cur+1} из ${STEPS.length}`;
+  document.getElementById('pct').textContent   = `${Math.round((cur+1)/STEPS.length*100)}%`;
+  document.getElementById('title').textContent = STEPS[cur];
+  document.getElementById('ctr').textContent   = `${cur+1} / ${STEPS.length}`;
+
+  document.getElementById('bPrev').disabled = cur === 0;
+  document.getElementById('bNext').textContent =
+    cur === STEPS.length - 1 ? '✅ Отправить анкету' : 'Далее →';
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ---------- NAVIGATION ----------
+function go(dir) {
+  if (dir > 0 && cur === STEPS.length - 1) { submit(); return; }
+  cur = Math.max(0, Math.min(STEPS.length - 1, cur + dir));
+  render();
+}
+
+// ---------- COLLECT DATA ----------
+function collect() {
+  const d = { timestamp: new Date().toLocaleString('ru-RU') };
+
+  // Text / number / textarea / select / hidden
+  document.querySelectorAll('input[type=text],input[type=number],textarea,select,input[type=hidden]')
+    .forEach(el => { if (el.name) d[el.name] = el.value || ''; });
+
+  // Radio
+  document.querySelectorAll('input[type=radio]:checked')
+    .forEach(el => { if (el.name) d[el.name] = el.value; });
+
+  // Checkbox → объединить через ;
+  const cb = {};
+  document.querySelectorAll('input[type=checkbox]').forEach(el => {
+    if (!el.name) return;
+    if (!cb[el.name]) cb[el.name] = [];
+    if (el.checked) cb[el.name].push(el.value);
+  });
+  Object.entries(cb).forEach(([k, v]) => d[k] = v.join('; '));
+
+  return d;
+}
+
+// ---------- SUBMIT ----------
+function submit() {
+  const btn = document.getElementById('bNext');
+  btn.disabled = true;
+  btn.textContent = '⏳ Отправка...';
+
+  const data = collect();
+  console.log('Отправляемые данные:', data);
+
+  // Создаем FormData
+  const fd = new FormData();
+  Object.entries(data).forEach(([k, v]) => {
+    fd.append(k, v);
+    console.log(`Добавлено в FormData: ${k} = ${v}`);
+  });
+
+  // Пробуем несколько способов отправки
+  console.log('Отправляем на URL:', SCRIPT_URL);
+
+  // Используем только no-cors режим для обхода CORS ограничений
+  fetch(SCRIPT_URL, { 
+    method: 'POST', 
+    body: fd,
+    mode: 'no-cors'
+  })
+  .then(response => {
+    console.log('Запрос отправлен (no-cors mode)');
+    // В no-cors режиме мы не можем прочитать ответ, но запрос отправляется
+    showOk();
+  })
+  .catch(error => {
+    console.log('Ошибка отправки:', error);
+    
+    // Альтернативный способ через создание формы
+    console.log('Пробуем через скрытую форму...');
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = SCRIPT_URL;
+    form.target = '_blank';
+    form.style.display = 'none';
+    
+    Object.entries(data).forEach(([k, v]) => {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = k;
+      input.value = v;
+      form.appendChild(input);
+    });
+    
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
+    
+    console.log('Форма отправлена');
+    showOk();
+  });
+}
+
+function showOk() {
+  document.querySelector('.hdr').style.display = 'none';
+  document.getElementById('nav').style.display = 'none';
+  document.querySelectorAll('.panel').forEach(p => p.style.display = 'none');
+  document.getElementById('ok').style.display = 'block';
+}
+
+function reset() {
+  document.querySelector('.hdr').style.display = '';
+  document.getElementById('nav').style.display = '';
+  document.getElementById('ok').style.display = 'none';
+  document.querySelectorAll('.panel').forEach(p => p.style.display = '');
+
+  document.querySelectorAll('input,textarea,select').forEach(el => {
+    if (el.type === 'checkbox' || el.type === 'radio') el.checked = false;
+    else el.value = '';
+  });
+  document.querySelectorAll('.rb').forEach(b => b.classList.remove('sel'));
+  document.querySelectorAll('.opt').forEach(o => o.classList.remove('sel'));
+
+  cur = 0;
+  render();
+}
+</script>
+</body>
+</html>
